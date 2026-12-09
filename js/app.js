@@ -3,7 +3,7 @@ var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){retu
 function sw(el,a,b){if(el){el.classList.remove(a);el.classList.add(b)}}
 /* header */
 var hd=$('header'),HT='bg-transparent py-5',HS='bg-ink-950/90 py-3 shadow-lg shadow-black/20 backdrop-blur-xl'.split(' ');
-function onScroll(){var s=window.scrollY>40;if(!hd)return;if(s){hd.classList.remove('bg-transparent','py-5');HS.forEach(function(c){hd.classList.add(c)})}else{HS.forEach(function(c){hd.classList.remove(c)});hd.classList.add('bg-transparent','py-5')}}
+function onScroll(){var s=window.scrollY>40||document.body.hasAttribute('data-solid');if(!hd)return;if(s){hd.classList.remove('bg-transparent','py-5');HS.forEach(function(c){hd.classList.add(c)})}else{HS.forEach(function(c){hd.classList.remove(c)});hd.classList.add('bg-transparent','py-5')}}
 window.addEventListener('scroll',onScroll,{passive:true});onScroll();
 /* reveal on scroll */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -5% 0px'});
@@ -40,6 +40,24 @@ mb.addEventListener('click',function(){tog(mb.getAttribute('aria-expanded')!=='t
 var T={'Projects Delivered':[250,'+'],'Years Experience':[10,'+'],'Client Satisfaction':[98,'%'],'Skilled Craftsmen':[60,'+']};
 $$('dl > div').forEach(function(d){var dt=$('dt',d),sp=$('dd span',d);if(!dt||!sp)return;var t=T[dt.textContent.trim()];if(!t)return;
 var co=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;co.disconnect();var s=null;function f(ts){s=s||ts;var p=Math.min((ts-s)/1800,1),e=1-Math.pow(1-p,3);sp.textContent=Math.round(t[0]*e)+t[1];if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)},{threshold:.4});co.observe(d)});
+if(!CAR&&location.hash.length>1){setTimeout(function(){go(location.hash.slice(1))},300)}
 /* in-page links: keep "#" from jumping */
-$$('a[href="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault()})});
+/* section ids + link routing */
+var MAP={'What We Do':'services','Portfolio':'projects','Why Sparkfit':'why','Our Process':'process','Testimonials':'testimonials','FAQ':'faq','Work With Us':'contact'};
+$$('section').forEach(function(s){var e=$('.eyebrow',s);if(e){var id=MAP[e.textContent.trim()];if(id&&!document.getElementById(id))s.id=id}});
+var about=document.getElementById('intro');if(about)about.id='about';
+var svc=['villa renovation','interior fit-out','kitchen design & build','bathroom remodeling','custom joinery','commercial fit-out','all services','services'];
+function target(t){t=t.replace(/\s+/g,' ').trim().toLowerCase();
+if(t==='home'||t==='sparkfit')return 'top';
+if(t==='about'||t.indexOf('more about')===0)return 'about';
+if(svc.indexOf(t)>-1)return 'services';
+if(t==='projects'||t.indexOf('explore')===0||t.indexOf('view project')>-1||t.indexOf('all projects')>-1)return 'projects';
+if(t==='careers')return 'careers';
+if(t==='contact'||t.indexOf('quote')>-1||t.indexOf('start your project')===0||t.indexOf('consultation')>-1||t.indexOf('contact us')===0)return 'contact';
+return null}
+var CAR=document.body.hasAttribute('data-careers'),PRE=location.pathname.indexOf('/js/')>-1?'':'';
+function go(id){if(id==='careers.html'){location.href='careers.html';return}if(CAR){location.href='index.html'+(id==='top'?'':'#'+id);return}var el=id==='top'?document.body:document.getElementById(id);if(!el)return;var y=id==='top'?0:el.getBoundingClientRect().top+window.scrollY-70;window.scrollTo({top:y,behavior:'smooth'})}
+$$('a[href="#"]').forEach(function(a){
+if($('.lucide-instagram',a)){a.href='https://www.instagram.com/sparkfitsuae';a.target='_blank';a.rel='noopener';return}
+a.addEventListener('click',function(e){e.preventDefault();var t=(a.querySelector('img[alt="Sparkfit"]')?'top':null)||target(a.textContent)||(a.closest('footer')?null:null);if(!t){var c=a.closest('li');if(c&&c.parentNode===ol)t='services'}if(!t&&a.querySelector('h3'))t='projects';if(t)go(t)})});
 })();
